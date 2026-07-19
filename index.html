@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Troll IP</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: black;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        .troll {
+            width: 350px;
+            max-width: 990%;
+            border-radius: 20px;
+            box-shadow: 100 0 50px rgba(0,255,0,0.6);
+            animation: shake 0.1s infinite;
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            25% { transform: translate(-1px, -2px) rotate(-1deg); }
+            50% { transform: translate(-3px, 0px) rotate(1deg); }
+            75% { transform: translate(3px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -1px) rotate(1deg); }
+        }
+        .text {
+            color: lime;
+            font-size: 2.5rem;
+            margin: 20px 0 10px;
+            text-shadow: 0 0 15px lime;
+            font-weight: bold;
+        }
+        .ip {
+            color: white;
+            font-size: 4rem;
+            font-weight: bold;
+            background: #111;
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 2px solid lime;
+            text-shadow: 0 0 20px lime;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <img class="troll" src="https://files.catbox.moe/ddt90x.webp" alt="Trollface">
+    <div class="text">Tu IP es:</div>
+    <div class="ip" id="ip">Cargando...</div>
+
+    <!-- Sonido que se intenta auto-reproducir -->
+    <audio id="trollSound" src="https://files.catbox.moe/cl5dui.mp3" autoplay preload="auto"></audio>
+
+    <script>
+        // Obtener IP real
+        fetch('https://api.ipify.org?format=json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('ip').textContent = data.ip;
+            })
+            .catch(() => {
+                document.getElementById('ip').textContent = 'Error';
+            });
+
+        // Intentar auto-reproducir el sonido
+        const audio = document.getElementById('trollSound');
+        // Algunos navegadores bloquean el autoplay sin interacción.
+        // Probamos varias estrategias:
+        window.addEventListener('load', () => {
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    // Autoplay funcionó
+                }).catch(() => {
+                    // Si falla, intentamos al primer toque (sin avisar)
+                    document.body.addEventListener('click', () => {
+                        audio.play().catch(() => {});
+                    }, { once: true });
+                    document.body.addEventListener('touchstart', () => {
+                        audio.play().catch(() => {});
+                    }, { once: true });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
